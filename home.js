@@ -102,6 +102,7 @@ document.querySelector('.intro-back').addEventListener('click', event => {
 });
 
 window.addEventListener('wheel', event => {
+  if (!wide.matches) return;
   if (event.ctrlKey || Math.abs(event.deltaY) < 1 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   hidePreview();
   const now = performance.now();
@@ -150,7 +151,6 @@ window.addEventListener('wheel', event => {
     return;
   }
 
-  if (!wide.matches) return;
   const index = event.target.closest('.work-index');
   if (index && (event.deltaY > 0 || index.scrollTop > 0)) return;
 
@@ -187,7 +187,13 @@ function showEntry(animate = true) {
     else link.removeAttribute('aria-current');
   }
   reader.scrollTop = 0;
-  if (animate && wasOpen !== (selected !== null) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!wide.matches) {
+    if (route === '#about') intro.scrollIntoView({ behavior: 'instant', block: 'start' });
+    else if (selected !== null || wasOpen || route === '#work') {
+      work.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  }
+  if (wide.matches && animate && wasOpen !== (selected !== null) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const nextBounds = index.getBoundingClientRect();
     index.animate([
       { transform: 'translate(' + (previousBounds.left - nextBounds.left) + 'px, ' + (previousBounds.top - nextBounds.top) + 'px)' },
@@ -224,9 +230,7 @@ for (const [key, link] of links) {
 }
 window.addEventListener('popstate', showEntry);
 window.addEventListener('hashchange', showEntry);
-wide.addEventListener('change', () => {
-  if (wide.matches) showEntry();
-});
+wide.addEventListener('change', () => showEntry(false));
 showEntry();
 if (location.hash.startsWith('#project/') && links.has(location.hash.slice(9))) {
   document.querySelector('#work').scrollIntoView({ behavior: 'instant' });

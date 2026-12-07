@@ -240,22 +240,6 @@ figure > figcaption:last-child { text-align: center; }
   .overview-profile img { width: 100%; }
 }
 
-@media (min-width: 700px) and (max-width: 1049px) {
-  .home-grid { width: calc(100% - 64px); gap: 40px; }
-  .home-grid:not(.project-open) { grid-template-columns: minmax(200px, .85fr) minmax(0, 2fr); }
-  .home-grid:not(.project-open) .work-index { grid-column: 2; }
-  .home-grid.project-open { grid-template-columns: minmax(190px, .85fr) minmax(0, 2fr); }
-}
-@media (max-width: 699px) {
-  .home-grid.project-open { width: calc(100% - 24px); grid-template-columns: minmax(110px, .8fr) minmax(0, 1.7fr); gap: 14px; }
-  .home-grid.project-open .index-group strong { font-size: 1rem; }
-  .home-grid.project-open .index-group span { font-size: .8125rem; }
-}
-@media (max-width: 1049px) {
-  .home-grid.project-open { height: 100dvh; align-items: stretch; }
-  .home-grid.project-open .work-index, .home-grid.project-open .reading-pane { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .home-grid.project-open .reading-pane { border-top: 0; padding-top: 0; }
-}
 
 .project-preview {
   display: none;
@@ -279,8 +263,8 @@ figure > figcaption:last-child { text-align: center; }
   .preview-progress { animation: none; }
 }
 
-/* Both states use the same directory width and typography. */
-@media (min-width: 700px) {
+/* Desktop states use the same directory width and typography. */
+@media (min-width: 1050px) {
   .home-grid {
     --directory-width: clamp(240px, 27vw, 360px);
     --column-gap: 48px;
@@ -429,3 +413,56 @@ figure > figcaption:last-child { text-align: center; }
 .ai-comparison { margin: 22px 0 32px; }
 .ai-creative .ai-video-label { margin: 0 0 8px; color: var(--accent); font-size: 1rem; font-weight: 650; }
 .ai-workflow-share { margin-top: 32px; }
+
+/* Narrow screens use one profile, a full-width directory, then a full-width article. */
+@media (max-width: 1049px) {
+  .screen-scroll { scroll-snap-type: none; }
+  .screen-scroll :is(.intro-screen, .home-grid) { scroll-snap-align: none; scroll-snap-stop: normal; }
+  .intro-hint, .overview-profile { display: none; }
+  .home-grid,
+  .home-grid:not(.project-open),
+  .home-grid.project-open {
+    width: min(720px, calc(100% - 40px));
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    scroll-margin-top: 0;
+  }
+  .home-grid > *, .profile-copy { min-width: 0; }
+  .home-grid .work-index, .home-grid .reading-pane {
+    grid-column: 1;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .home-grid:not(.project-open) .intro-back { display: inline-flex; align-items: center; min-height: 44px; }
+  .home-grid.project-open { padding-top: 0; }
+  .home-grid.project-open .work-index {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-block: 8px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .home-grid.project-open .index-group,
+  .home-grid.project-open .intro-back { display: none; }
+  .home-grid.project-open .overview-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding-inline: 8px;
+  }
+  .home-grid.project-open .reading-pane {
+    padding: 0 0 28px;
+    border: 0;
+    scrollbar-gutter: auto;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 680px) {
+  .rank-grid, .rider-case .rider-backend-gallery { grid-template-columns: minmax(0, 1fr); }
+}
