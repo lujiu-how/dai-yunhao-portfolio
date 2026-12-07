@@ -159,6 +159,7 @@ window.addEventListener('wheel', event => {
 }, { passive: false });
 
 document.querySelector('.intro-link').addEventListener('click', event => {
+  if (!wide.matches) return;
   event.preventDefault();
   goToPage(work);
 });
@@ -169,6 +170,15 @@ function showEntry(animate = true) {
   const route = location.hash;
   const key = route.startsWith('#project/') ? route.slice(9) : null;
   const selected = links.has(key) ? key : null;
+
+  // Legacy home routes open real documents on mobile.
+  if (!wide.matches) {
+    if (selected !== null) location.replace(links.get(selected).href);
+    else if (['#work', '#projects', '#team', '#strategy', '#ai', '#personal-information', '#resume'].includes(route)) {
+      location.replace('work.html' + (route === '#work' ? '' : route));
+    }
+    return;
+  }
 
   const index = document.querySelector('.work-index');
   const previousBounds = index.getBoundingClientRect();
@@ -187,12 +197,6 @@ function showEntry(animate = true) {
     else link.removeAttribute('aria-current');
   }
   reader.scrollTop = 0;
-  if (!wide.matches) {
-    if (route === '#about') intro.scrollIntoView({ behavior: 'instant', block: 'start' });
-    else if (selected !== null || wasOpen || route === '#work') {
-      work.scrollIntoView({ behavior: 'instant', block: 'start' });
-    }
-  }
   if (wide.matches && animate && wasOpen !== (selected !== null) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const nextBounds = index.getBoundingClientRect();
     index.animate([
@@ -221,6 +225,7 @@ for (const [key, link] of links) {
   link.addEventListener('focus', () => startPreview(key, link));
   link.addEventListener('blur', hidePreview);
   link.addEventListener('click', event => {
+    if (!wide.matches) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (location.hash !== '#project/' + key) history.pushState(null, '', '#project/' + key);
@@ -228,10 +233,23 @@ for (const [key, link] of links) {
     reader.focus({ preventScroll: true });
   });
 }
+// Desktop cross-project links keep the existing reading pane; mobile uses native pages.
+reader.addEventListener('click', event => {
+  if (!wide.matches || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = event.target.closest('a[href]');
+  if (!target || target.target === '_blank' || target.hasAttribute('download')) return;
+  const entry = [...links].find(([, link]) => link.href === target.href);
+  if (!entry) return;
+  event.preventDefault();
+  const [key] = entry;
+  if (location.hash !== '#project/' + key) history.pushState(null, '', '#project/' + key);
+  showEntry();
+  reader.focus({ preventScroll: true });
+});
 window.addEventListener('popstate', showEntry);
 window.addEventListener('hashchange', showEntry);
 wide.addEventListener('change', () => showEntry(false));
 showEntry();
-if (location.hash.startsWith('#project/') && links.has(location.hash.slice(9))) {
+if (wide.matches && location.hash.startsWith('#project/') && links.has(location.hash.slice(9))) {
   document.querySelector('#work').scrollIntoView({ behavior: 'instant' });
 }
