@@ -98,9 +98,9 @@ body { line-height: 1.7; }
   .work-index a[aria-current="page"] { background: transparent; }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 1049px) {
   .profile { width: calc(100% - 40px); grid-template-columns: 1fr; gap: 26px; }
-  .profile-photo { width: min(100%, 270px); justify-self: start; }
+  .profile-photo { grid-row: 1; width: min(100%, 270px); justify-self: start; }
   .profile h1 { margin-bottom: 12px; }
   .intro-start { margin-top: 16px; }
 }
